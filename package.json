@@ -66,8 +66,5 @@
   },
   "trustedDependencies": [
     "@swc/core"
-  ],
-  "overrides": {
-    "@astrojs/astro2tsx": "0.1.5"
-  }
+  ]
 }

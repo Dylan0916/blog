@@ -130,7 +130,9 @@ This repo was originally forked from AstroPaper v4. Upstream has since moved to 
 
 Fixes and features taken from AstroPaper v7.0 to v7.2.1, rebuilt on this repo's own layouts: skip link focus, reduced-motion scrolling, scrollable wide tables, the side table of contents with a floating button (`hideToc` turns it off per post), the image lightbox, and the empty slots in `src/custom/`.
 
-`package.json` pins `@astrojs/astro2tsx` to 0.1.5 with `overrides`. With 0.1.6 and this lockfile, `astro check` fails on every file with `convertToTsx is not a function`; 0.1.5 passes. The likely cause (not confirmed) is a version mix: 0.1.6 bundles `@emnapi/core` 2.0.0-beta, while the shared `@napi-rs/wasm-runtime` picks up `@emnapi/runtime` 1.10 from `@img/sharp-wasm32` (similar to withastro/astro#18642). To drop the pin: remove the override, run `bun install` and `bunx --bun astro check`; once it passes, the pin can go.
+## Dependency Notes
+
+- **TypeScript stays on 6.** `astro check` uses the TypeScript JS API (`ts.sys`, the language service), which TypeScript 7 does not ship: its `typescript` export only exposes `version`. `@astrojs/check` 0.9.12 declares `typescript: ^5.0.0 || ^6.0.0` (withastro/astro#17268). Move to 7 once `@astrojs/check` supports it.
 
 ## Upstream Reference
 
