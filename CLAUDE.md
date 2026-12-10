@@ -118,7 +118,7 @@ Track [satnaing/astro-paper](https://github.com/satnaing/astro-paper) for theme 
 When considering an upstream change:
 - **Always backport**: SEO, performance, accessibility, security fixes.
 - **Case-by-case**: new optional features (ShareLinks, AdjacentPostNav, etc.) — adopt only if the user asks.
-- **Skip by default**: file renames, i18n scaffolding (single-locale blog), Pagefind (Fuse.js works), predefined color schemes (custom palette already chosen), Shiki transformers (not currently used).
+- **Skip by default**: file renames, i18n scaffolding (own zh-TW + `/en` i18n already built), Pagefind (Fuse.js works), predefined color schemes (custom palette already chosen), Shiki transformers (not currently used).
 
 ## When in doubt
 
