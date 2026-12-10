@@ -66,8 +66,10 @@
     --color-card-muted: #8a3302;
     --color-border: #ab4b08;
   }
-  html {
-    scroll-behavior: smooth;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   #sun-svg,
   html[data-theme="dark"] #moon-svg {
@@ -84,7 +86,8 @@
   footer {
     @apply mx-auto max-w-3xl px-4;
   }
-  a {
+  a,
+  #main-content {
     @apply outline-2 outline-offset-1 outline-skin-fill focus-visible:no-underline focus-visible:outline-dashed;
   }
   svg {
