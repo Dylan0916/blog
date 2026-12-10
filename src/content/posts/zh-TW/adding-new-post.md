@@ -32,6 +32,7 @@ Here is the list of frontmatter property for each post.
 | **_tags_**         | Related keywords for this post. Written in array yaml format.                   | default = others                              |
 | **_ogImage_**      | OG image of the post. Useful for social media sharing and SEO.                  | default = SITE.ogImage or generated OG image  |
 | **_canonicalURL_** | Canonical URL (absolute), in case the article already exists on other source.   | default = `Astro.site` + `Astro.url.pathname` |
+| **_hideToc_**      | Hide the table of contents beside this post.                                    | default = false                               |
 
 Only `title`, `description` and `pubDatetime` fields in frontmatter must be specified.
 
@@ -74,25 +75,9 @@ canonicalURL: https://example.org/my-article-was-already-posted-here
 ---
 ```
 
-## Adding table of contents
-
-By default, a post (article) does not include any table of contents (toc). To include toc, you have to specify it in a specific way.
-
-Write `Table of contents` in h2 format (## in markdown) and place it where you want it to be appeared on the post.
-
-For instance, if you want to place your table of contents just under the intro paragraph (like I usually do), you can do that in the following way.
-
-```md
----
-# some frontmatter
----
-
-Here are some recommendations, tips & ticks for creating new posts in AstroPaper blog theme.
-
 ## Table of contents
 
-<!-- the rest of the post -->
-```
+A post with 2 or more h2/h3 headings gets a table of contents automatically: beside the post on wide screens, and behind a floating button on smaller ones. Set `hideToc: true` in the frontmatter to turn it off for one post.
 
 ## Headings
 

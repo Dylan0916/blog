@@ -6,7 +6,7 @@ Agent-specific notes for working in this repo. Read [README.md](./README.md) fir
 
 Posts live under `src/content/posts/<locale>/*.{md,mdx}` (collection name `posts`), one folder per locale: `zh-TW/` (default) and `en/`. Filename convention: `YYYY-MM-DD_kebab-slug.md`. `.mdx` is supported when a post needs to import components. The locale a post belongs to is **derived from its folder** — there is no `lang` frontmatter field.
 
-Frontmatter schema is defined in `src/content.config.ts`. Required: `author`, `pubDatetime` (ISO 8601), `title`, `postSlug`, `tags`, `description`. Optional: `modDatetime`, `featured`, `draft`, `ogImage`, `canonicalURL`.
+Frontmatter schema is defined in `src/content.config.ts`. Required: `author`, `pubDatetime` (ISO 8601), `title`, `postSlug`, `tags`, `description`. Optional: `modDatetime`, `featured`, `draft`, `ogImage`, `canonicalURL`, `hideToc`.
 
 ### Draft → publish
 
