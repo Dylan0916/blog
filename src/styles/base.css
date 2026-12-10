@@ -107,22 +107,8 @@
   tfoot td:first-child {
     padding-left: 0.5714286em;
   }
-  /* Typography sets `text-align: start` on cells, which beats the `align`
-     attribute GFM writes for `:---:` / `---:` columns. */
-  .prose :is(th, td)[align="center"] {
-    @apply text-center;
-  }
-  .prose :is(th, td)[align="right"] {
-    @apply text-right;
-  }
-  .prose :is(th, td)[align="left"] {
-    @apply text-left;
-  }
   .prose .table-wrapper {
     @apply my-7 overflow-x-auto focus-outline;
-  }
-  .prose .table-wrapper table {
-    @apply my-0;
   }
 
   /* ===== scrollbar ===== */
@@ -162,4 +148,17 @@
 .prose code:not(:where([class~="not-prose"] *)),
 .prose pre:not(:where([class~="not-prose"] *)) {
   color: inherit;
+}
+
+/* Also outside @layer base, for the same reason. Typography sets
+   `text-align: start` on cells, which beats the `align` attribute GFM writes
+   for `:---:` / `---:` columns, and puts a margin on every table. */
+.prose :is(th, td)[align="center"] {
+  @apply text-center;
+}
+.prose :is(th, td)[align="right"] {
+  @apply text-right;
+}
+.prose .table-wrapper table {
+  @apply my-0;
 }
