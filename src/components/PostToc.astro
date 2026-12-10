@@ -257,9 +257,6 @@ const backToTopLabel = t("post.backToTop");
   @reference "../styles/base.css";
 
   /* ---- list look (side and popover) ---- */
-  [data-toc-nav] {
-    @apply flex min-h-0 flex-col;
-  }
   [data-toc-nav] > ol {
     @apply relative min-h-0 overflow-y-auto overscroll-contain;
     scrollbar-width: thin;
@@ -333,7 +330,8 @@ const backToTopLabel = t("post.backToTop");
     @apply fixed end-4 bottom-8 z-50;
   }
   .toc-fab-btn {
-    @apply focus-outline relative flex size-14 items-center justify-center rounded-full border-2 border-transparent bg-clip-padding shadow-lg;
+    /* The larger offset keeps the focus ring clear of the progress arc. */
+    @apply focus-outline relative flex size-14 items-center justify-center rounded-full border-2 border-transparent bg-clip-padding shadow-lg focus-visible:outline-offset-4;
   }
   /* The ring is the scroll progress: an accent arc over a thin track, showing
      through the button's transparent border. */

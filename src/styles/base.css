@@ -86,9 +86,11 @@
   footer {
     @apply mx-auto max-w-3xl px-4;
   }
+  /* #main-content and #article receive focus from the skip links. */
   a,
-  #main-content {
-    @apply outline-offset-1 outline-skin-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+  #main-content,
+  #article {
+    @apply focus-outline;
   }
   svg {
     @apply inline-block h-6 w-6 fill-skin-base group-hover:fill-skin-accent;
@@ -101,11 +103,6 @@
   }
   .prose a {
     @apply wrap-break-word hover:text-skin-accent!;
-  }
-  .prose thead th:first-child,
-  tbody td:first-child,
-  tfoot td:first-child {
-    padding-left: 0.5714286em;
   }
   .prose .table-wrapper {
     @apply my-7 overflow-x-auto focus-outline;
@@ -155,7 +152,8 @@
 
 /* Also outside @layer base, for the same reason. Typography sets
    `text-align: start` on cells, which beats the `align` attribute GFM writes
-   for `:---:` / `---:` columns, and puts a margin on every table. */
+   for `:---:` / `---:` columns, puts a margin on every table and removes the
+   first column's left padding. */
 .prose :is(th, td)[align="center"] {
   @apply text-center;
 }
@@ -164,4 +162,7 @@
 }
 .prose .table-wrapper table {
   @apply my-0;
+}
+.prose :is(thead th, tbody td, tfoot td):first-child {
+  padding-left: 0.5714286em;
 }

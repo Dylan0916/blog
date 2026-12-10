@@ -13,7 +13,11 @@ type Props = {
 const { items, label, backToTopLabel, labelId, class: className } = Astro.props;
 ---
 
-<nav aria-labelledby={labelId} class={className} data-toc-nav>
+<nav
+  aria-labelledby={labelId}
+  class:list={["flex min-h-0 flex-col", className]}
+  data-toc-nav
+>
   <h2 id={labelId} class="shrink-0 pb-2 text-sm font-bold">
     {label}
   </h2>

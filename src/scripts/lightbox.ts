@@ -51,7 +51,7 @@ function buildLightbox(src: string, alt: string, labels: Labels): Lightbox {
   closeButton.type = "button";
   closeButton.setAttribute("aria-label", labels.close);
   closeButton.className =
-    "focus-outline absolute end-4 top-4 z-1 flex size-11 items-center justify-center rounded bg-black/50 text-3xl leading-none text-white";
+    "focus-outline focus-visible:outline-white absolute end-4 top-4 z-1 flex size-11 items-center justify-center rounded bg-black/50 text-3xl leading-none text-white";
   closeButton.textContent = "✕";
 
   const image = document.createElement("img");
@@ -226,10 +226,13 @@ function attachZoom({ overlay, image }: Lightbox): () => void {
       return;
     }
 
-    // A pinch that ends with one finger down turns into a pan from that
-    // finger; without this the pan starts from a stale point and jumps.
+    // Restart the gesture from the fingers still down; otherwise it uses the
+    // start point or pinch distance of fingers that have lifted, and jumps.
     if (remaining.length === 1 && zoom.scale > 1) {
       startPan(remaining[0].clientX, remaining[0].clientY);
+    } else if (remaining.length === 2) {
+      pinchStartDist = touchDistance(remaining);
+      pinchStartScale = zoom.scale;
     }
   };
   overlay.addEventListener("touchend", onTouchEnd);
@@ -408,14 +411,16 @@ function markZoomable(article: HTMLElement, labels: Labels) {
   }
 }
 
-function readLabels(article: HTMLElement): Labels {
+// PostLayout always sets these; a missing one means the wiring broke, so
+// the lightbox stays off instead of reading out English on a zh-TW page.
+function readLabels(article: HTMLElement): Labels | null {
   const { lightboxZoom, lightboxPreview, lightboxClose } = article.dataset;
 
-  return {
-    zoom: lightboxZoom ?? "Zoom image",
-    preview: lightboxPreview ?? "Image preview",
-    close: lightboxClose ?? "Close image preview",
-  };
+  if (!lightboxZoom || !lightboxPreview || !lightboxClose) {
+    return null;
+  }
+
+  return { zoom: lightboxZoom, preview: lightboxPreview, close: lightboxClose };
 }
 
 export function initLightbox() {
@@ -426,6 +431,10 @@ export function initLightbox() {
   }
 
   const labels = readLabels(article);
+
+  if (!labels) {
+    return;
+  }
 
   // Deferred so the attribute changes do not push back the LCP timestamp.
   // The listeners below are delegated and do not need them yet.
