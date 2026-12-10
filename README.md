@@ -116,13 +116,13 @@ Intentionally out of scope: English RSS, per-post English OG images, and a local
 
 ## Notes on Upgrades from Upstream v4 → Astro 6 / Tailwind v4
 
-This repo was originally forked from AstroPaper v4. Upstream is now on v6, but with a major refactor (file renames, i18n, pagefind, etc.) we did not adopt. Migrations made locally:
+This repo was originally forked from AstroPaper v4. Upstream has since moved to v7 (v7.2.1 at the last backport) after a major refactor in v6 (file renames, i18n, pagefind, etc.) that we did not adopt. Migrations made locally:
 
 - Content Collections legacy API → Content Layer API (`src/content.config.ts` + `glob` loader, `render(post)`).
 - Tailwind v3 config (`tailwind.config.cjs`) → Tailwind v4 CSS-first (`@theme` / `@utility` in `src/styles/base.css`), `@astrojs/tailwind` → `@tailwindcss/vite`.
 - Scoped Astro `@apply` rules inlined into class attributes to avoid v4 cascade-layer conflicts.
 - `bg-opacity-*` etc. → `/N` slash syntax.
-- `outline-2` defaults to solid in v4; behaviour preserved via existing skin tokens.
+- `outline-2` always draws a solid outline in v4, so the focus outline sets its width and dash only under `focus-visible` (`focus-outline` utility in `src/styles/base.css`).
 - `@tailwindcss/typography` plugin `code` color override (`color: inherit` outside `@layer base`) replaces v3's `color: false` typography config.
 
 ## AstroPaper v7 Backport
