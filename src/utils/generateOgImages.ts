@@ -50,7 +50,9 @@ function ensureCacheDir() {
 }
 
 // The key must cover everything that decides the pixels: the element tree
-// (template layout plus post data), the renderer versions and the fonts.
+// (template layout plus post data), the satori options, the renderer versions
+// and the fonts. Templates use built-in tags only, because JSON.stringify
+// drops function components and their bodies would not reach the key.
 // Anything left out serves a stale image after it changes, and only local
 // builds have this cache, so Cloudflare would render something else.
 const RENDERER_FINGERPRINT = createHash("sha256")
@@ -58,6 +60,12 @@ const RENDERER_FINGERPRINT = createHash("sha256")
   .update(`resvg@${resvgPackage.version}`)
   .update(fontRegular)
   .update(fontBold)
+  .update(
+    JSON.stringify({
+      ...options,
+      fonts: options.fonts.map(({ data: _data, ...meta }) => meta),
+    })
+  )
   .digest("hex");
 
 function cacheKey(element: ReactNode): string {
