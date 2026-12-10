@@ -54,8 +54,10 @@ bun run cz            # commit via commitizen
 │   ├── content/
 │   │   └── blog/              # blog posts (.md)
 │   ├── content.config.ts      # content collection schema (Astro Content Layer)
+│   ├── custom/                # empty slots: Head, BodyEnd, PostEnd (your own code)
 │   ├── layouts/
 │   ├── pages/
+│   ├── scripts/               # client scripts (theme, lightbox, skip links)
 │   ├── styles/
 │   │   └── base.css           # global Tailwind v4 entry + @theme tokens
 │   ├── utils/
@@ -127,7 +129,7 @@ This repo was originally forked from AstroPaper v4. Upstream is now on v6, but w
 
 Fixes and features taken from AstroPaper v7.0 to v7.2.1, rebuilt on this repo's own layouts: skip link focus, reduced-motion scrolling, scrollable wide tables, the side table of contents with a floating button (`hideToc` turns it off per post), the image lightbox, and the empty slots in `src/custom/`.
 
-`package.json` pins `@astrojs/astro2tsx` to 0.1.5 with `overrides`. Version 0.1.6 bundles `@emnapi/core` 2.0.0-beta, while the shared `@napi-rs/wasm-runtime` picks up `@emnapi/runtime` 1.10 (from `@img/sharp-wasm32`). That pair registers no exports, so `astro check` fails on every file with `convertToTsx is not a function` (same class as withastro/astro#18642). To drop the pin: remove the override, run `bun install` and `bunx --bun astro check`; once it passes, the pin can go.
+`package.json` pins `@astrojs/astro2tsx` to 0.1.5 with `overrides`. With 0.1.6 and this lockfile, `astro check` fails on every file with `convertToTsx is not a function`; 0.1.5 passes. The likely cause (not confirmed) is a version mix: 0.1.6 bundles `@emnapi/core` 2.0.0-beta, while the shared `@napi-rs/wasm-runtime` picks up `@emnapi/runtime` 1.10 from `@img/sharp-wasm32` (similar to withastro/astro#18642). To drop the pin: remove the override, run `bun install` and `bunx --bun astro check`; once it passes, the pin can go.
 
 ## Upstream Reference
 
