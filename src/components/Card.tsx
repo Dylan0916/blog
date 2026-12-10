@@ -1,4 +1,4 @@
-import { slugifyStr } from "@/utils/slugify";
+import { postTransitionName } from "@/utils/slugify";
 import Datetime from "./Datetime";
 import type { CollectionEntry } from "astro:content";
 
@@ -15,10 +15,11 @@ export default function Card({
   secHeading = true,
   locale = "zh-TW",
 }: Props) {
-  const { title, pubDatetime, description } = frontmatter;
+  const { title, postSlug, pubDatetime, description } = frontmatter;
 
   const headerProps = {
-    style: { viewTransitionName: slugifyStr(title) },
+    // postSlug is unique per post (it is the URL); titles can repeat.
+    style: { viewTransitionName: postTransitionName(postSlug) },
     className: "text-lg font-medium decoration-dashed hover:underline",
   };
 

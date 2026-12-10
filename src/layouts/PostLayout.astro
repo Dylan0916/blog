@@ -7,7 +7,7 @@ import Datetime from "@/components/Datetime";
 import AdjacentPostNav from "@/components/AdjacentPostNav.astro";
 import type { AdjacentPost } from "@/types";
 import { getCollection, render, type CollectionEntry } from "astro:content";
-import { slugifyStr } from "@/utils/slugify";
+import { postTransitionName, slugifyStr } from "@/utils/slugify";
 import { getPostJsonLd } from "@/utils/jsonLd";
 import { useTranslations } from "@/i18n/ui";
 import { resolveLocale } from "@/utils/getLocale";
@@ -39,6 +39,7 @@ const {
   canonicalURL,
   pubDatetime,
   modDatetime,
+  postSlug,
   tags,
 } = displayPost.data;
 
@@ -89,7 +90,7 @@ const jsonLd = getPostJsonLd(displayPost);
   </div>
   <main id="main-content" class="mx-auto w-full max-w-3xl px-4 pb-12">
     <h1
-      transition:name={slugifyStr(title)}
+      transition:name={postTransitionName(postSlug)}
       class="text-skin-accent text-2xl font-semibold"
     >
       {title}
