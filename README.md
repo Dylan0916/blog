@@ -20,7 +20,7 @@ Based on [satnaing/astro-paper](https://github.com/satnaing/astro-paper) (v4) wi
 
 ## Requirements
 
-- Bun `1.4.2` (pinned via `packageManager` field)
+- Bun `1.4.5` (pinned via `packageManager` field)
 
 ## Commands
 
@@ -46,18 +46,19 @@ bun run cz            # commit via commitizen
 │   ├── fromMediumImg/         # legacy images migrated from Medium
 │   ├── favicon.png
 │   ├── og-img.png
-│   ├── avatar.jpg
-│   └── toggle-theme.js        # FOUC-free theme bootstrap
+│   └── avatar.jpg
 ├── src/
 │   ├── assets/                # icons, etc.
 │   ├── components/            # Astro + React components
 │   ├── content/
-│   │   └── blog/              # blog posts (.md)
+│   │   └── posts/{zh-TW,en}/  # blog posts (.md / .mdx), one folder per locale
 │   ├── content.config.ts      # content collection schema (Astro Content Layer)
 │   ├── custom/                # empty slots: Head, BodyEnd, PostEnd (your own code)
+│   ├── i18n/                  # locale config, UI strings, tag names
+│   ├── integrations/          # i18n-en-mirror: mounts every page under /en
 │   ├── layouts/
 │   ├── pages/
-│   ├── scripts/               # client scripts (theme, lightbox, skip links)
+│   ├── scripts/               # client scripts (theme, lightbox, skip links, scroll)
 │   ├── styles/
 │   │   └── base.css           # global Tailwind v4 entry + @theme tokens
 │   ├── utils/
