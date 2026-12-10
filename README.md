@@ -123,6 +123,12 @@ This repo was originally forked from AstroPaper v4. Upstream is now on v6, but w
 - `outline-2` defaults to solid in v4; behaviour preserved via existing skin tokens.
 - `@tailwindcss/typography` plugin `code` color override (`color: inherit` outside `@layer base`) replaces v3's `color: false` typography config.
 
+## AstroPaper v7 Backport
+
+Fixes and features taken from AstroPaper v7.0 to v7.2.1, rebuilt on this repo's own layouts: skip link focus, reduced-motion scrolling, scrollable wide tables, the side table of contents with a floating button (`hideToc` turns it off per post), the image lightbox, and the empty slots in `src/custom/`.
+
+`package.json` pins `@astrojs/astro2tsx` to 0.1.5 with `overrides`. Version 0.1.6 bundles `@emnapi/core` 2.0.0-beta, while the shared `@napi-rs/wasm-runtime` picks up `@emnapi/runtime` 1.10 (from `@img/sharp-wasm32`). That pair registers no exports, so `astro check` fails on every file with `convertToTsx is not a function` (same class as withastro/astro#18642). To drop the pin: remove the override, run `bun install` and `bunx --bun astro check`; once it passes, the pin can go.
+
 ## Upstream Reference
 
 Original theme: <https://github.com/satnaing/astro-paper>
