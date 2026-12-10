@@ -107,6 +107,23 @@
   tfoot td:first-child {
     padding-left: 0.5714286em;
   }
+  /* Typography sets `text-align: start` on cells, which beats the `align`
+     attribute GFM writes for `:---:` / `---:` columns. */
+  .prose :is(th, td)[align="center"] {
+    @apply text-center;
+  }
+  .prose :is(th, td)[align="right"] {
+    @apply text-right;
+  }
+  .prose :is(th, td)[align="left"] {
+    @apply text-left;
+  }
+  .prose .table-wrapper {
+    @apply my-7 overflow-x-auto focus-outline;
+  }
+  .prose .table-wrapper table {
+    @apply my-0;
+  }
   .prose h2#table-of-contents {
     @apply mb-2;
   }
