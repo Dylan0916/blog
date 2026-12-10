@@ -31,6 +31,8 @@ export default () => {
 
       <div
         style={{
+          // A positioned box paints above the absolute shadow card before it.
+          position: "relative",
           border: "4px solid #000",
           background: "#fefbfb",
           borderRadius: "4px",
@@ -63,8 +65,10 @@ export default () => {
               textAlign: "center",
             }}
           >
-            <p style={{ fontSize: 72, fontWeight: "bold" }}>{SITE.title}</p>
-            <p style={{ fontSize: 28 }}>{SITE.desc}</p>
+            <p style={{ margin: 0, fontSize: 72, fontWeight: "bold" }}>
+              {SITE.title}
+            </p>
+            <p style={{ margin: "28px 0 0", fontSize: 28 }}>{SITE.desc}</p>
           </div>
 
           <div

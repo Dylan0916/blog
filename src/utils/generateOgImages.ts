@@ -2,10 +2,12 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import satori, { type SatoriOptions } from "satori";
+import satoriPackage from "satori/package.json";
 import { Resvg } from "@resvg/resvg-js";
+import resvgPackage from "@resvg/resvg-js/package.json";
+import type { ReactNode } from "react";
 import { type CollectionEntry } from "astro:content";
 
-import { SITE } from "@/config";
 import postOgImage from "./og-templates/post";
 import siteOgImage from "./og-templates/site";
 
@@ -47,8 +49,23 @@ function ensureCacheDir() {
   }
 }
 
-function cacheKey(input: string): string {
-  return createHash("sha256").update(input).digest("hex").slice(0, 16);
+// The key must cover everything that decides the pixels: the element tree
+// (template layout plus post data), the renderer versions and the fonts.
+// Anything left out serves a stale image after it changes, and only local
+// builds have this cache, so Cloudflare would render something else.
+const RENDERER_FINGERPRINT = createHash("sha256")
+  .update(`satori@${satoriPackage.version}`)
+  .update(`resvg@${resvgPackage.version}`)
+  .update(fontRegular)
+  .update(fontBold)
+  .digest("hex");
+
+function cacheKey(element: ReactNode): string {
+  return createHash("sha256")
+    .update(RENDERER_FINGERPRINT)
+    .update(JSON.stringify(element))
+    .digest("hex")
+    .slice(0, 16);
 }
 
 function getCached(key: string): Buffer | null {
@@ -77,12 +94,13 @@ function svgBufferToPngBuffer(svg: string) {
 // Public API
 // ---------------------------------------------------------------------------
 export async function generateOgImageForPost(post: CollectionEntry<"posts">) {
-  const key = cacheKey(`post:${post.data.title}:${post.data.author}`);
+  const element = postOgImage(post);
+  const key = cacheKey(element);
 
   const cached = getCached(key);
   if (cached) return cached;
 
-  const svg = await satori(postOgImage(post), options);
+  const svg = await satori(element, options);
   const png = svgBufferToPngBuffer(svg);
 
   setCache(key, png);
@@ -90,12 +108,13 @@ export async function generateOgImageForPost(post: CollectionEntry<"posts">) {
 }
 
 export async function generateOgImageForSite() {
-  const key = cacheKey(`site:${SITE.title}`);
+  const element = siteOgImage();
+  const key = cacheKey(element);
 
   const cached = getCached(key);
   if (cached) return cached;
 
-  const svg = await satori(siteOgImage(), options);
+  const svg = await satori(element, options);
   const png = svgBufferToPngBuffer(svg);
 
   setCache(key, png);

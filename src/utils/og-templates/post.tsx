@@ -32,6 +32,8 @@ export default (post: CollectionEntry<"posts">) => {
 
       <div
         style={{
+          // A positioned box paints above the absolute shadow card before it.
+          position: "relative",
           border: "4px solid #000",
           background: "#fefbfb",
           borderRadius: "4px",
@@ -54,6 +56,7 @@ export default (post: CollectionEntry<"posts">) => {
         >
           <p
             style={{
+              margin: 0,
               fontSize: 72,
               fontWeight: "bold",
               maxHeight: "84%",
@@ -72,7 +75,7 @@ export default (post: CollectionEntry<"posts">) => {
             }}
           >
             <span>
-              by{" "}
+              by
               <span
                 style={{
                   color: "transparent",
