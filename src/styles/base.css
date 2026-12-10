@@ -45,7 +45,7 @@
 }
 
 @utility focus-outline {
-  @apply outline-2 outline-offset-1 outline-skin-accent focus-visible:no-underline focus-visible:outline-dashed;
+  @apply outline-offset-1 outline-skin-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
 }
 
 @layer base {
@@ -88,7 +88,7 @@
   }
   a,
   #main-content {
-    @apply outline-2 outline-offset-1 outline-skin-accent focus-visible:no-underline focus-visible:outline-dashed;
+    @apply outline-offset-1 outline-skin-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
   }
   svg {
     @apply inline-block h-6 w-6 fill-skin-base group-hover:fill-skin-accent;
