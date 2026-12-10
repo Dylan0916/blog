@@ -5,6 +5,7 @@ import Footer from "@/components/Footer.astro";
 import Tag from "@/components/Tag.astro";
 import Datetime from "@/components/Datetime";
 import AdjacentPostNav from "@/components/AdjacentPostNav.astro";
+import PostToc from "@/components/PostToc.astro";
 import type { AdjacentPost } from "@/types";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import { postTransitionName, slugifyStr } from "@/utils/slugify";
@@ -41,9 +42,10 @@ const {
   modDatetime,
   postSlug,
   tags,
+  hideToc,
 } = displayPost.data;
 
-const { Content } = await render(displayPost);
+const { Content, headings } = await render(displayPost);
 
 const ogImageUrl = typeof ogImage === "string" ? ogImage : ogImage?.src;
 const ogUrl = new URL(
@@ -101,9 +103,12 @@ const jsonLd = getPostJsonLd(displayPost);
       className="my-2"
       locale={locale}
     />
-    <article id="article" role="article" class="prose mx-auto mt-8 max-w-3xl">
-      <Content />
-    </article>
+    <div class="relative mt-8">
+      <PostToc headings={hideToc ? [] : headings} />
+      <article id="article" role="article" class="prose mx-auto max-w-3xl">
+        <Content />
+      </article>
+    </div>
 
     <ul class="my-8">
       {tags.map(tag => (

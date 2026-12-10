@@ -23,6 +23,7 @@ const posts = defineCollection({
         .optional(),
       description: z.string(),
       canonicalURL: z.string().optional(),
+      hideToc: z.boolean().optional(),
     }),
 });
 

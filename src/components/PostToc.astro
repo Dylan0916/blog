@@ -1,0 +1,408 @@
+---
+import type { MarkdownHeading } from "astro";
+import TocList from "@/components/TocList.astro";
+import { useTranslations } from "@/i18n/ui";
+import { resolveLocale } from "@/utils/getLocale";
+import { buildTocTree, hasToc } from "@/utils/buildTocTree";
+
+type Props = { headings: MarkdownHeading[] };
+
+const { headings } = Astro.props;
+const t = useTranslations(resolveLocale(Astro.currentLocale));
+const label = t("post.tableOfContents");
+const items = buildTocTree(headings);
+
+const labelClass = "shrink-0 pb-2 text-sm font-bold";
+const backToTopClass =
+  "toc-back-to-top focus-outline mt-2 flex shrink-0 items-center gap-1.5 border-t border-dashed border-skin-line px-1 py-2 text-sm hover:text-skin-accent";
+---
+
+{/*
+  Side TOC beside the post column from 80rem, and a floating button that
+  opens the same list in a popover below that. The side one takes over while
+  it has room; the script tells the button when it does not.
+*/}
+{hasToc(headings) && (
+  <>
+    <aside class="toc-side">
+      <a
+        href="#article"
+        class="toc-skip bg-skin-fill text-skin-accent px-1 py-0.5 text-sm"
+      >
+        {t("post.skipToc")}
+      </a>
+      <nav aria-labelledby="toc-side-label" data-toc-nav>
+        <h2 id="toc-side-label" class={labelClass}>
+          {label}
+        </h2>
+        <TocList items={items} />
+        <button type="button" class={backToTopClass} data-back-to-top>
+          <svg
+            viewBox="0 0 24 24"
+            class="icon-tabler size-4!"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M16 9l-4-4-4 4" />
+          </svg>
+          {t("post.backToTop")}
+        </button>
+      </nav>
+    </aside>
+
+    <div id="toc-fab" class="toc-fab">
+      <button
+        type="button"
+        class="toc-fab-btn bg-skin-fill text-skin-base"
+        aria-label={label}
+        popovertarget="toc-popover"
+      >
+        <span class="toc-fab-progress" aria-hidden="true" />
+        <svg
+          viewBox="0 0 24 24"
+          class="toc-fab-icon-open icon-tabler"
+          aria-hidden="true"
+        >
+          <path d="M9 6h11M12 12h8M15 18h5M5 6v.01M8 12v.01M11 18v.01" />
+        </svg>
+        <svg
+          viewBox="0 0 24 24"
+          class="toc-fab-icon-close icon-tabler"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div
+      id="toc-popover"
+      class="toc-popover border-skin-line bg-skin-fill text-skin-base rounded-lg border p-0"
+      popover
+    >
+      <nav
+        aria-labelledby="toc-popover-label"
+        class="pt-3 pr-5 pb-1 pl-4"
+        data-toc-nav
+      >
+        <h2 id="toc-popover-label" class={labelClass}>
+          {label}
+        </h2>
+        <TocList items={items} />
+        <button type="button" class={backToTopClass} data-back-to-top>
+          <svg
+            viewBox="0 0 24 24"
+            class="icon-tabler size-4!"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M16 9l-4-4-4 4" />
+          </svg>
+          {t("post.backToTop")}
+        </button>
+      </nav>
+    </div>
+  </>
+)}
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  // The active section is the last heading that has scrolled above this line.
+  const READING_LINE = 96;
+
+  function prefersReducedMotion() {
+    return matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function hashId(link: HTMLAnchorElement) {
+    return decodeURIComponent(link.hash.slice(1));
+  }
+
+  function getTocElements() {
+    const links = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(
+        "[data-toc-nav] a[href^='#']"
+      )
+    );
+    const headings = [...new Set(links.map(hashId))]
+      .map(id => document.getElementById(id))
+      .filter(heading => heading !== null);
+
+    return {
+      links,
+      headings,
+      fab: document.getElementById("toc-fab"),
+      popover: document.getElementById("toc-popover"),
+      progress: document.querySelector<HTMLElement>(".toc-fab-progress"),
+      sideNav: document.querySelector<HTMLElement>(".toc-side > nav"),
+    };
+  }
+
+  function findActiveHeading(headings: HTMLElement[]) {
+    const root = document.documentElement;
+    const atBottom = root.scrollTop + innerHeight >= root.scrollHeight - 2;
+
+    if (atBottom) {
+      return headings[headings.length - 1] ?? null;
+    }
+    let current: HTMLElement | null = null;
+
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top > READING_LINE) {
+        break;
+      }
+      current = heading;
+    }
+
+    return current;
+  }
+
+  // Keep the active item in view when the TOC list itself scrolls.
+  function scrollListToLink(link: HTMLAnchorElement) {
+    const list = link.closest<HTMLElement>("[data-toc-nav] > ol");
+
+    if (!list || list.scrollHeight <= list.clientHeight) {
+      return;
+    }
+    list.scrollTo({
+      top: link.offsetTop - list.clientHeight / 2,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  }
+
+  function markActive(links: HTMLAnchorElement[], id: string | null) {
+    for (const link of links) {
+      if (hashId(link) === id) {
+        link.setAttribute("aria-current", "true");
+        scrollListToLink(link);
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    }
+  }
+
+  function scrollToTop() {
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0; // Safari
+  }
+
+  function initToc() {
+    cleanup?.();
+    cleanup = undefined;
+
+    const { links, headings, fab, popover, progress, sideNav } =
+      getTocElements();
+
+    if (!links.length) {
+      return;
+    }
+
+    const closePopover = () => {
+      if (popover?.matches(":popover-open")) {
+        popover.hidePopover();
+      }
+    };
+
+    let activeId: string | null = null;
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      const id = findActiveHeading(headings)?.id ?? null;
+
+      if (id !== activeId) {
+        activeId = id;
+        markActive(links, id);
+      }
+
+      // CSS hides a side TOC with no room, but cannot tell the button that.
+      fab?.toggleAttribute("data-side-toc-hidden", sideNav?.offsetWidth === 0);
+      // A popover left open would outlive the button that closes it.
+      if (fab?.offsetWidth === 0) {
+        closePopover();
+      }
+
+      const root = document.documentElement;
+      const scrollTotal = root.scrollHeight - root.clientHeight;
+      const ratio = scrollTotal > 0 ? root.scrollTop / scrollTotal : 0;
+      progress?.style.setProperty("--progress", `${ratio * 100}%`);
+    }
+
+    const schedule = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(update);
+      }
+    };
+
+    const onDocClick = (event: Event) => {
+      const target = event.target as Element;
+
+      if (target.closest("[data-back-to-top]")) {
+        scrollToTop();
+        closePopover();
+      } else if (target.closest(".toc-popover a")) {
+        closePopover();
+      }
+    };
+
+    // The scroll spy cannot scroll a hidden popover, so catch up on open.
+    const onToggle = (event: Event) => {
+      const active =
+        popover?.querySelector<HTMLAnchorElement>("a[aria-current]");
+
+      if ((event as ToggleEvent).newState === "open" && active) {
+        scrollListToLink(active);
+      }
+    };
+
+    document.addEventListener("click", onDocClick);
+    popover?.addEventListener("toggle", onToggle);
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule);
+    update();
+
+    cleanup = () => {
+      document.removeEventListener("click", onDocClick);
+      popover?.removeEventListener("toggle", onToggle);
+      removeEventListener("scroll", schedule);
+      removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }
+
+  document.addEventListener("astro:page-load", initToc);
+  document.addEventListener("astro:before-swap", () => cleanup?.());
+</script>
+
+<style is:global>
+  @reference "../styles/base.css";
+
+  /* ---- list look (side and popover) ---- */
+  [data-toc-nav] {
+    @apply flex min-h-0 flex-col;
+  }
+  [data-toc-nav] > ol {
+    @apply relative min-h-0 overflow-y-auto overscroll-contain;
+    scrollbar-width: thin;
+  }
+  [data-toc-nav] ol {
+    @apply m-0 list-none ps-4;
+  }
+  [data-toc-nav] ol ol {
+    @apply opacity-80;
+  }
+  [data-toc-nav] li {
+    @apply my-1.5;
+  }
+  [data-toc-nav] a {
+    @apply focus-outline relative inline-block rounded px-1 py-0.5 wrap-anywhere transition-colors;
+  }
+  [data-toc-nav] a::before {
+    content: "#" / "";
+    @apply absolute -start-3 opacity-60;
+  }
+  [data-toc-nav] a:hover,
+  [data-toc-nav] a[aria-current="true"] {
+    @apply text-skin-accent;
+  }
+  [data-toc-nav] a[aria-current="true"] {
+    @apply underline decoration-dashed underline-offset-4;
+  }
+
+  /* ---- side TOC (only from 80rem, beside the post column) ---- */
+  .toc-side {
+    @apply hidden;
+  }
+  /* Shows on focus, over the label, so keyboard users can jump to the article. */
+  .toc-skip {
+    @apply absolute start-0 top-0 z-1;
+  }
+  .toc-skip:not(:focus) {
+    clip-path: inset(50%);
+  }
+  .toc-side > nav {
+    @apply sticky top-8 max-h-[calc(100dvh-4rem)] text-sm leading-snug;
+  }
+  @media (min-width: 80rem) {
+    .toc-side {
+      @apply absolute inset-y-0 start-full block;
+      /* 100% is the post column. A narrow space shrinks the gaps first. */
+      --toc-space: calc((100vw - 100%) / 2);
+      --toc-gap: clamp(0.75rem, calc(var(--toc-space) - 14.5rem), 2.5rem);
+      --toc-edge: clamp(0.75rem, calc(var(--toc-space) - 15.5rem), 1.5rem);
+      margin-inline-start: var(--toc-gap);
+      width: min(
+        16rem,
+        calc(var(--toc-space) - var(--toc-gap) - var(--toc-edge))
+      );
+      container-type: inline-size;
+    }
+    /* Too narrow to read, so the floating button takes over. */
+    @container (width < 7.5rem) {
+      .toc-side > nav,
+      .toc-skip {
+        @apply hidden;
+      }
+    }
+    .toc-fab:not([data-side-toc-hidden]) {
+      @apply hidden;
+    }
+  }
+
+  /* ---- floating button and popover (below 80rem) ---- */
+  .toc-fab {
+    @apply fixed end-4 bottom-8 z-50;
+  }
+  .toc-fab-btn {
+    @apply focus-outline relative flex size-14 items-center justify-center rounded-full border-2 border-transparent bg-clip-padding shadow-lg;
+  }
+  /* The ring is the scroll progress: an accent arc over a thin track, showing
+     through the button's transparent border. */
+  .toc-fab-progress {
+    @apply absolute -inset-1 -z-1 rounded-[inherit];
+    background:
+      conic-gradient(var(--color-accent) var(--progress, 0%), transparent 0),
+      radial-gradient(
+        closest-side,
+        transparent calc(100% - 4px),
+        color-mix(in oklab, var(--color-text-base) 40%, transparent) 0
+          calc(100% - 2px),
+        transparent 0
+      );
+  }
+  /* Only with a real pointer: on touch screens hover sticks after a tap. */
+  @media (hover: hover) {
+    .toc-fab-btn:hover {
+      @apply text-skin-accent;
+    }
+  }
+  .toc-fab-icon-close {
+    @apply hidden!;
+  }
+  /* Apart from the rules above: a browser without :popover-open drops it. */
+  .toc-fab:has(+ .toc-popover:popover-open) .toc-fab-icon-open {
+    @apply hidden!;
+  }
+  .toc-fab:has(+ .toc-popover:popover-open) .toc-fab-icon-close {
+    @apply block!;
+  }
+
+  .toc-popover {
+    @apply fixed inset-auto end-4 bottom-25 m-0 max-h-[min(60dvh,28rem)] w-[min(20rem,calc(100vw-2rem))] flex-col text-[0.9rem] shadow-xl;
+  }
+  .toc-popover:popover-open {
+    @apply flex;
+  }
+  /* Without popover support nothing would hide it (Safari before 17). */
+  @supports not selector(:popover-open) {
+    .toc-popover {
+      @apply hidden;
+    }
+  }
+
+  @media print {
+    .toc-side,
+    .toc-fab,
+    .toc-popover {
+      @apply hidden!;
+    }
+  }
+</style>

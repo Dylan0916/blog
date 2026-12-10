@@ -124,18 +124,6 @@
   .prose .table-wrapper table {
     @apply my-0;
   }
-  .prose h2#table-of-contents {
-    @apply mb-2;
-  }
-  .prose details {
-    @apply inline-block cursor-pointer text-skin-base select-none;
-  }
-  .prose summary {
-    @apply focus-outline;
-  }
-  .prose h2#table-of-contents + p {
-    @apply hidden;
-  }
 
   /* ===== scrollbar ===== */
   html {

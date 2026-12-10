@@ -10,6 +10,8 @@
   "home.allPosts": "All Posts",
   "post.goBack": "Go back",
   "post.backToTop": "Back to Top",
+  "post.tableOfContents": "目錄",
+  "post.skipToc": "跳過目錄",
   "post.prev": "上一篇",
   "post.next": "下一篇",
   "tags.title": "Tags",

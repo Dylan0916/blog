@@ -8,8 +8,6 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@astrojs/react";
 import mdx from "@astrojs/mdx";
 import { unified } from "@astrojs/markdown-remark";
-import remarkToc from "remark-toc";
-import remarkCollapse from "remark-collapse";
 import sitemap from "@astrojs/sitemap";
 import { SITE } from "./src/config";
 import { LOCALES, DEFAULT_LOCALE } from "./src/i18n/config";
@@ -27,15 +25,6 @@ export default defineConfig({
   integrations: [react(), mdx(), sitemap(), i18nEnMirror()],
   markdown: {
     processor: unified({
-      remarkPlugins: [
-        remarkToc,
-        [
-          remarkCollapse,
-          {
-            test: "Table of contents",
-          },
-        ],
-      ],
       rehypePlugins: [rehypeTableWrapper],
     }),
     shikiConfig: {

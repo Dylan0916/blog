@@ -10,6 +10,8 @@
   "home.allPosts": "All Posts",
   "post.goBack": "Go back",
   "post.backToTop": "Back to Top",
+  "post.tableOfContents": "Table of contents",
+  "post.skipToc": "Skip table of contents",
   "post.prev": "Previous",
   "post.next": "Next",
   "tags.title": "Tags",
