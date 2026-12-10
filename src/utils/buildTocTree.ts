@@ -14,9 +14,9 @@ function inTocRange(heading: MarkdownHeading) {
 }
 
 /**
- * Nests a flat heading list (h2 at the top). A skipped level (h2 → h4) nests
- * under the closest shallower heading, and a post that starts at h3 puts it
- * at the top level, so no heading order can break the build.
+ * Nests a flat heading list (h2 at the top); headings deeper than h3 are left
+ * out. A post that starts at h3 puts it at the top level, so no heading order
+ * can break the build.
  */
 export function buildTocTree(headings: MarkdownHeading[]): TocItem[] {
   const root: TocItem[] = [];

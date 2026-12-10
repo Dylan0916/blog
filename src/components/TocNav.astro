@@ -1,0 +1,31 @@
+---
+import TocList from "@/components/TocList.astro";
+import type { TocItem } from "@/utils/buildTocTree";
+
+type Props = {
+  items: TocItem[];
+  label: string;
+  backToTopLabel: string;
+  labelId: string;
+  class?: string;
+};
+
+const { items, label, backToTopLabel, labelId, class: className } = Astro.props;
+---
+
+<nav aria-labelledby={labelId} class={className} data-toc-nav>
+  <h2 id={labelId} class="shrink-0 pb-2 text-sm font-bold">
+    {label}
+  </h2>
+  <TocList items={items} />
+  <button
+    type="button"
+    class="focus-outline border-skin-line hover:text-skin-accent mt-2 flex shrink-0 items-center gap-1.5 border-t border-dashed px-1 py-2 text-sm"
+    data-back-to-top
+  >
+    <svg viewBox="0 0 24 24" class="icon-tabler size-4!" aria-hidden="true">
+      <path d="M12 5v14M16 9l-4-4-4 4"></path>
+    </svg>
+    {backToTopLabel}
+  </button>
+</nav>

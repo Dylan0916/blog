@@ -1,6 +1,6 @@
 ---
 import type { MarkdownHeading } from "astro";
-import TocList from "@/components/TocList.astro";
+import TocNav from "@/components/TocNav.astro";
 import { useTranslations } from "@/i18n/ui";
 import { resolveLocale } from "@/utils/getLocale";
 import { buildTocTree, hasToc } from "@/utils/buildTocTree";
@@ -11,10 +11,7 @@ const { headings } = Astro.props;
 const t = useTranslations(resolveLocale(Astro.currentLocale));
 const label = t("post.tableOfContents");
 const items = buildTocTree(headings);
-
-const labelClass = "shrink-0 pb-2 text-sm font-bold";
-const backToTopClass =
-  "toc-back-to-top focus-outline mt-2 flex shrink-0 items-center gap-1.5 border-t border-dashed border-skin-line px-1 py-2 text-sm hover:text-skin-accent";
+const backToTopLabel = t("post.backToTop");
 ---
 
 {/*
@@ -27,26 +24,17 @@ const backToTopClass =
     <aside class="toc-side">
       <a
         href="#article"
+        data-skip-link
         class="toc-skip bg-skin-fill text-skin-accent px-1 py-0.5 text-sm"
       >
         {t("post.skipToc")}
       </a>
-      <nav aria-labelledby="toc-side-label" data-toc-nav>
-        <h2 id="toc-side-label" class={labelClass}>
-          {label}
-        </h2>
-        <TocList items={items} />
-        <button type="button" class={backToTopClass} data-back-to-top>
-          <svg
-            viewBox="0 0 24 24"
-            class="icon-tabler size-4!"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14M16 9l-4-4-4 4" />
-          </svg>
-          {t("post.backToTop")}
-        </button>
-      </nav>
+      <TocNav
+        items={items}
+        label={label}
+        backToTopLabel={backToTopLabel}
+        labelId="toc-side-label"
+      />
     </aside>
 
     <div id="toc-fab" class="toc-fab">
@@ -78,39 +66,24 @@ const backToTopClass =
       class="toc-popover border-skin-line bg-skin-fill text-skin-base rounded-lg border p-0"
       popover
     >
-      <nav
-        aria-labelledby="toc-popover-label"
+      <TocNav
+        items={items}
+        label={label}
+        backToTopLabel={backToTopLabel}
+        labelId="toc-popover-label"
         class="pt-3 pr-5 pb-1 pl-4"
-        data-toc-nav
-      >
-        <h2 id="toc-popover-label" class={labelClass}>
-          {label}
-        </h2>
-        <TocList items={items} />
-        <button type="button" class={backToTopClass} data-back-to-top>
-          <svg
-            viewBox="0 0 24 24"
-            class="icon-tabler size-4!"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14M16 9l-4-4-4 4" />
-          </svg>
-          {t("post.backToTop")}
-        </button>
-      </nav>
+      />
     </div>
   </>
 )}
 
 <script>
+  import { prefersReducedMotion, scrollToTop } from "@/scripts/scroll";
+
   let cleanup: (() => void) | undefined;
 
   // The active section is the last heading that has scrolled above this line.
   const READING_LINE = 96;
-
-  function prefersReducedMotion() {
-    return matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }
 
   function hashId(link: HTMLAnchorElement) {
     return decodeURIComponent(link.hash.slice(1));
@@ -179,11 +152,6 @@ const backToTopClass =
     }
   }
 
-  function scrollToTop() {
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0; // Safari
-  }
-
   function initToc() {
     cleanup?.();
     cleanup = undefined;
@@ -204,7 +172,7 @@ const backToTopClass =
     let activeId: string | null = null;
     let frame = 0;
 
-    function update() {
+    function updateOnScroll() {
       frame = 0;
       const id = findActiveHeading(headings)?.id ?? null;
 
@@ -213,27 +181,39 @@ const backToTopClass =
         markActive(links, id);
       }
 
-      // CSS hides a side TOC with no room, but cannot tell the button that.
-      fab?.toggleAttribute("data-side-toc-hidden", sideNav?.offsetWidth === 0);
-      // A popover left open would outlive the button that closes it.
-      if (fab?.offsetWidth === 0) {
-        closePopover();
-      }
-
       const root = document.documentElement;
       const scrollTotal = root.scrollHeight - root.clientHeight;
       const ratio = scrollTotal > 0 ? root.scrollTop / scrollTotal : 0;
       progress?.style.setProperty("--progress", `${ratio * 100}%`);
     }
 
+    // Widths only change on resize, so this stays off the scroll path.
+    function syncFabWithSideToc() {
+      // CSS hides a side TOC with no room, but cannot tell the button that.
+      fab?.toggleAttribute("data-side-toc-hidden", sideNav?.offsetWidth === 0);
+      // A popover left open would outlive the button that closes it.
+      if (fab?.offsetWidth === 0) {
+        closePopover();
+      }
+    }
+
     const schedule = () => {
       if (!frame) {
-        frame = requestAnimationFrame(update);
+        frame = requestAnimationFrame(updateOnScroll);
       }
     };
 
+    const onResize = () => {
+      syncFabWithSideToc();
+      schedule();
+    };
+
     const onDocClick = (event: Event) => {
-      const target = event.target as Element;
+      const { target } = event;
+
+      if (!(target instanceof Element)) {
+        return;
+      }
 
       if (target.closest("[data-back-to-top]")) {
         scrollToTop();
@@ -244,11 +224,11 @@ const backToTopClass =
     };
 
     // The scroll spy cannot scroll a hidden popover, so catch up on open.
-    const onToggle = (event: Event) => {
+    const onToggle = (event: ToggleEvent) => {
       const active =
         popover?.querySelector<HTMLAnchorElement>("a[aria-current]");
 
-      if ((event as ToggleEvent).newState === "open" && active) {
+      if (event.newState === "open" && active) {
         scrollListToLink(active);
       }
     };
@@ -256,14 +236,15 @@ const backToTopClass =
     document.addEventListener("click", onDocClick);
     popover?.addEventListener("toggle", onToggle);
     addEventListener("scroll", schedule, { passive: true });
-    addEventListener("resize", schedule);
-    update();
+    addEventListener("resize", onResize);
+    syncFabWithSideToc();
+    updateOnScroll();
 
     cleanup = () => {
       document.removeEventListener("click", onDocClick);
       popover?.removeEventListener("toggle", onToggle);
       removeEventListener("scroll", schedule);
-      removeEventListener("resize", schedule);
+      removeEventListener("resize", onResize);
       cancelAnimationFrame(frame);
     };
   }

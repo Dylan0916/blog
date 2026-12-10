@@ -106,7 +106,14 @@ const jsonLd = getPostJsonLd(displayPost);
     />
     <div class="relative mt-8">
       <PostToc headings={hideToc ? [] : headings} />
-      <article id="article" role="article" class="prose mx-auto max-w-3xl">
+      <article
+        id="article"
+        role="article"
+        class="prose mx-auto max-w-3xl"
+        data-lightbox-zoom={t("post.zoomImage")}
+        data-lightbox-preview={t("post.imagePreview")}
+        data-lightbox-close={t("post.closeImagePreview")}
+      >
         <Content />
       </article>
     </div>
@@ -138,6 +145,7 @@ const jsonLd = getPostJsonLd(displayPost);
 
 <script>
   import { closeLightbox, initLightbox } from "@/scripts/lightbox";
+  import { scrollToTop } from "@/scripts/scroll";
 
   document.addEventListener("astro:page-load", initLightbox);
   document.addEventListener("astro:before-swap", closeLightbox);
@@ -147,9 +155,8 @@ const jsonLd = getPostJsonLd(displayPost);
   // swap) so the listener survives client-side navigation — e.g. switching
   // language or moving between posts without a full reload.
   document.addEventListener("astro:page-load", () => {
-    document.querySelector("#back-to-top")?.addEventListener("click", () => {
-      document.body.scrollTop = 0; // For Safari
-      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
-    });
+    document
+      .querySelector("#back-to-top")
+      ?.addEventListener("click", scrollToTop);
   });
 </script>

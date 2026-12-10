@@ -112,8 +112,11 @@
   }
 
   /* ===== scrollbar ===== */
+  /* The gutter stays when the lightbox hides overflow, so the page behind
+     does not shift sideways. */
   html {
     overflow-y: scroll;
+    scrollbar-gutter: stable;
   }
 
   ::-webkit-scrollbar {

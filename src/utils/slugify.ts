@@ -8,7 +8,7 @@ const slugify = (post: CollectionEntry<"posts">["data"]) =>
 
 // Card (React, raw style) and PostLayout (Astro `transition:name`) must emit
 // the same view-transition-name. It must be a CSS ident, which cannot start
-// with a digit (every postSlug starts with its date), and Astro escapes "_"
+// with a digit (most postSlugs start with a date), and Astro escapes "_"
 // to "__", so underscores become hyphens.
 export const postTransitionName = (postSlug: string) =>
   `post-${slugifyStr(postSlug).replaceAll("_", "-")}`;

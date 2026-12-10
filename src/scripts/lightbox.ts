@@ -5,6 +5,8 @@
  * alone so the link still works.
  */
 
+import { prefersReducedMotion } from "@/scripts/scroll";
+
 const MAX_SCALE = 4;
 // Close enough to fit size to snap back to it.
 const SNAP_SCALE = 1.05;
@@ -16,34 +18,38 @@ type Zoom = {
   y: number;
 };
 
+/** Screen reader labels, read from `data-lightbox-*` on `#article`. */
+type Labels = {
+  zoom: string;
+  preview: string;
+  close: string;
+};
+
 type Lightbox = {
   overlay: HTMLDivElement;
   closeButton: HTMLButtonElement;
   image: HTMLImageElement;
 };
 
-function prefersReducedMotion() {
-  return matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-function buildLightbox(src: string, alt: string): Lightbox {
+function withAlt(label: string, alt: string) {
+  return alt ? `${label}: ${alt}` : label;
+}
+
+function buildLightbox(src: string, alt: string, labels: Labels): Lightbox {
   const overlay = document.createElement("div");
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute(
-    "aria-label",
-    alt ? `Image preview: ${alt}` : "Image preview"
-  );
+  overlay.setAttribute("aria-label", withAlt(labels.preview, alt));
   overlay.className =
     "fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/70 opacity-0 backdrop-blur-sm transition-opacity duration-200 motion-reduce:transition-none";
 
   const closeButton = document.createElement("button");
   closeButton.type = "button";
-  closeButton.setAttribute("aria-label", "Close image preview");
+  closeButton.setAttribute("aria-label", labels.close);
   closeButton.className =
     "focus-outline absolute end-4 top-4 z-1 flex size-11 items-center justify-center rounded bg-black/50 text-3xl leading-none text-white";
   closeButton.textContent = "✕";
@@ -162,6 +168,7 @@ function attachZoom({ overlay, image }: Lightbox): () => void {
     "touchstart",
     event => {
       const touches = event.touches;
+
       if (touches.length === 2) {
         setMode("drag");
         pinchStartDist = touchDistance(touches);
@@ -212,8 +219,17 @@ function attachZoom({ overlay, image }: Lightbox): () => void {
   );
 
   const onTouchEnd = (event: TouchEvent) => {
-    if (event.touches.length === 0) {
+    const remaining = event.touches;
+
+    if (remaining.length === 0) {
       settle();
+      return;
+    }
+
+    // A pinch that ends with one finger down turns into a pan from that
+    // finger; without this the pan starts from a stale point and jumps.
+    if (remaining.length === 1 && zoom.scale > 1) {
+      startPan(remaining[0].clientX, remaining[0].clientY);
     }
   };
   overlay.addEventListener("touchend", onTouchEnd);
@@ -236,7 +252,8 @@ function attachZoom({ overlay, image }: Lightbox): () => void {
   );
 
   overlay.addEventListener("mousedown", event => {
-    const onButton = (event.target as Element).closest("button");
+    const onButton =
+      event.target instanceof Element && event.target.closest("button");
 
     if (event.button !== 0 || zoom.scale <= 1 || onButton) {
       return;
@@ -276,7 +293,7 @@ function attachZoom({ overlay, image }: Lightbox): () => void {
 
 let current: {
   overlay: HTMLDivElement;
-  trigger: HTMLElement | null;
+  trigger: HTMLImageElement;
   cleanup: () => void;
 } | null = null;
 
@@ -285,6 +302,7 @@ function trapFocus(event: KeyboardEvent, overlay: HTMLElement) {
   const focusables = overlay.querySelectorAll<HTMLElement>(
     'a[href], button, [tabindex]:not([tabindex="-1"])'
   );
+
   if (focusables.length === 0) {
     return;
   }
@@ -311,13 +329,15 @@ function onKeyDown(event: KeyboardEvent) {
   }
 }
 
-function openLightbox(trigger: HTMLImageElement) {
+function openLightbox(trigger: HTMLImageElement, labels: Labels) {
   if (current) {
     return;
   }
+
   const lightbox = buildLightbox(
     trigger.currentSrc || trigger.src,
-    trigger.alt
+    trigger.alt,
+    labels
   );
   const cleanupZoom = attachZoom(lightbox);
   lightbox.closeButton.addEventListener("click", closeLightbox);
@@ -342,7 +362,7 @@ export function closeLightbox() {
   overlay.classList.add("pointer-events-none");
   document.removeEventListener("keydown", onKeyDown);
   document.documentElement.style.overflow = "";
-  trigger?.focus();
+  trigger.focus();
 
   if (prefersReducedMotion()) {
     overlay.remove();
@@ -356,28 +376,46 @@ export function closeLightbox() {
   overlay.classList.remove("opacity-100");
 }
 
-function zoomableImage(target: EventTarget | null, article: HTMLElement) {
-  const image = (target as Element | null)?.closest?.("img");
+// Images inside links keep the link's behaviour.
+function isZoomable(image: HTMLImageElement) {
+  return !image.closest("a");
+}
 
-  if (!image || !article.contains(image) || image.closest("a")) {
+function zoomableImage(target: EventTarget | null, article: HTMLElement) {
+  if (!(target instanceof Element)) {
     return null;
   }
+
+  const image = target.closest("img");
+
+  if (!image || !article.contains(image) || !isZoomable(image)) {
+    return null;
+  }
+
   return image;
 }
 
-function markZoomable(article: HTMLElement) {
+function markZoomable(article: HTMLElement, labels: Labels) {
   for (const image of article.querySelectorAll("img")) {
-    if (image.closest("a")) {
+    if (!isZoomable(image)) {
       continue;
     }
+
     image.setAttribute("role", "button");
     image.setAttribute("tabindex", "0");
     image.setAttribute("aria-haspopup", "dialog");
-    image.setAttribute(
-      "aria-label",
-      image.alt ? `Zoom image: ${image.alt}` : "Zoom image"
-    );
+    image.setAttribute("aria-label", withAlt(labels.zoom, image.alt));
   }
+}
+
+function readLabels(article: HTMLElement): Labels {
+  const { lightboxZoom, lightboxPreview, lightboxClose } = article.dataset;
+
+  return {
+    zoom: lightboxZoom ?? "Zoom image",
+    preview: lightboxPreview ?? "Image preview",
+    close: lightboxClose ?? "Close image preview",
+  };
 }
 
 export function initLightbox() {
@@ -387,16 +425,18 @@ export function initLightbox() {
     return;
   }
 
+  const labels = readLabels(article);
+
   // Deferred so the attribute changes do not push back the LCP timestamp.
   // The listeners below are delegated and do not need them yet.
-  requestAnimationFrame(() => markZoomable(article));
+  requestAnimationFrame(() => markZoomable(article, labels));
 
   article.addEventListener("click", event => {
     const image = zoomableImage(event.target, article);
 
     if (image) {
       event.preventDefault();
-      openLightbox(image);
+      openLightbox(image, labels);
     }
   });
 
@@ -404,11 +444,12 @@ export function initLightbox() {
     if (event.key !== "Enter" && event.key !== " ") {
       return;
     }
+
     const image = zoomableImage(event.target, article);
 
     if (image) {
       event.preventDefault();
-      openLightbox(image);
+      openLightbox(image, labels);
     }
   });
 }

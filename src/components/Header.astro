@@ -28,6 +28,7 @@ const navButtonSvgClass = "h-6 w-6 fill-skin-base hover:fill-skin-accent";
   <a
     id="skip-to-content"
     href="#main-content"
+    data-skip-link
     class="bg-skin-accent text-skin-inverted absolute -top-full left-16 z-50 px-3 py-2 transition-all focus:top-4"
   >
     {t("nav.skipToContent")}
@@ -189,6 +190,8 @@ const navButtonSvgClass = "h-6 w-6 fill-skin-base hover:fill-skin-accent";
 </style>
 
 <script>
+  import { bindSkipLinks } from "@/scripts/skipLinks";
+
   function toggleNav() {
     // Toggle menu
     const menuBtn = document.querySelector(".hamburger-menu");
@@ -207,43 +210,11 @@ const navButtonSvgClass = "h-6 w-6 fill-skin-base hover:fill-skin-accent";
     });
   }
 
-  // Following the skip link only scrolls; focus would stay on the link, so
-  // the next Tab lands back in the header. Move focus into <main> instead.
-  function handleSkipToContent() {
-    const skipLink = document.getElementById("skip-to-content");
-    skipLink?.addEventListener("click", e => {
-      const isPlainClick =
-        !e.defaultPrevented &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.shiftKey &&
-        e.button === 0;
-      if (!isPlainClick) {
-        return;
-      }
-      const target = document.getElementById("main-content");
-      if (!target) {
-        return;
-      }
-      e.preventDefault();
-      target.setAttribute("tabindex", "-1");
-      target.addEventListener(
-        "blur",
-        () => target.removeAttribute("tabindex"),
-        {
-          once: true,
-        }
-      );
-      target.focus();
-      target.scrollIntoView();
-    });
-  }
-
   // astro:page-load fires on the initial load and after every View
   // Transitions swap, so the handlers are (re)bound to the current DOM
   // without a separate initial call.
   document.addEventListener("astro:page-load", () => {
     toggleNav();
-    handleSkipToContent();
+    bindSkipLinks();
   });
 </script>
