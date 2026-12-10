@@ -7,6 +7,8 @@ import { Font } from "astro:assets";
 
 import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client";
 
+import CustomBodyEnd from "@/custom/BodyEnd.astro";
+import CustomHead from "@/custom/Head.astro";
 import { getWebsiteJsonLd } from "@/utils/jsonLd";
 import { resolveLocale, getCounterpartUrl } from "@/utils/getLocale";
 
@@ -163,6 +165,7 @@ const socialImageURL = new URL(
       })(window, document, "script", "dataLayer", "GTM-NT5J4R54");
     </script>
     <!-- End Google Tag Manager -->
+    <CustomHead />
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
@@ -178,5 +181,6 @@ const socialImageURL = new URL(
     <!-- End Google Tag Manager (noscript) -->
     <slot />
     <Schema item={jsonLd} />
+    <CustomBodyEnd />
   </body>
 </html>

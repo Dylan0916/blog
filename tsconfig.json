@@ -9,6 +9,7 @@
       "@/config": ["config.ts"],
       "@/components/*": ["components/*"],
       "@/content/*": ["content/*"],
+      "@/custom/*": ["custom/*"],
       "@/layouts/*": ["layouts/*"],
       "@/pages/*": ["pages/*"],
       "@/scripts/*": ["scripts/*"],

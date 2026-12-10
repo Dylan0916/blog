@@ -6,6 +6,7 @@ import Tag from "@/components/Tag.astro";
 import Datetime from "@/components/Datetime";
 import AdjacentPostNav from "@/components/AdjacentPostNav.astro";
 import PostToc from "@/components/PostToc.astro";
+import PostEnd from "@/custom/PostEnd.astro";
 import type { AdjacentPost } from "@/types";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import { postTransitionName, slugifyStr } from "@/utils/slugify";
@@ -115,6 +116,8 @@ const jsonLd = getPostJsonLd(displayPost);
         <Tag name={tagToSlug(tag)} />
       ))}
     </ul>
+
+    <PostEnd post={displayPost} />
 
     <AdjacentPostNav prevPost={prevPost} nextPost={nextPost} />
 

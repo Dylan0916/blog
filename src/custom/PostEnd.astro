@@ -1,0 +1,10 @@
+---
+// Rendered on each post page, after the tags and before the previous/next
+// links. Put comments, a newsletter form or an author bio here; use `post`
+// to skip some posts.
+import type { CollectionEntry } from "astro:content";
+
+type Props = {
+  post: CollectionEntry<"posts">;
+};
+---
